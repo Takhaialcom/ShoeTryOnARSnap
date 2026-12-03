@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>جرّب الجزمة AR</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- الكانفاس اللي Camera Kit بيرسم عليه -->
+  <canvas id="ck-canvas"></canvas>
+
+  <!-- شاشة البداية (لازم ضغطة من المستخدم علشان iOS يفتح الكاميرا) -->
+  <div id="start-screen" class="overlay">
+    <h1>👟 جرّب الجزمة على رجلك</h1>
+    <p>وجّه الكاميرا الخلفية ناحية رجليك</p>
+    <button id="start-btn">ابدأ التجربة</button>
+  </div>
+
+  <!-- تحميل / أخطاء -->
+  <div id="status" class="overlay hidden">
+    <div class="spinner"></div>
+    <p id="status-text">جاري التحميل...</p>
+  </div>
+
+  <!-- أزرار التحكم -->
+  <div id="controls" class="hidden">
+    <button id="flip-btn" title="تبديل الكاميرا">🔄</button>
+    <button id="capture-btn" title="صورة">📸</button>
+  </div>
+
+  <!-- يعرض أي خطأ على الشاشة (حتى لو main.js ماتحمّلش) -->
+  <script>
+    function __showFatal(msg) {
+      var box = document.getElementById("status");
+      var txt = document.getElementById("status-text");
+      box.classList.remove("hidden");
+      box.classList.add("error");
+      txt.textContent = msg;
+    }
+    window.addEventListener("error", function (e) {
+      __showFatal("خطأ: " + (e.message || (e.target && e.target.src) || "غير معروف"));
+    }, true);
+    window.addEventListener("unhandledrejection", function (e) {
+      __showFatal("خطأ: " + (e.reason && e.reason.message ? e.reason.message : e.reason));
+    });
+    document.getElementById("start-btn").addEventListener("click", function () {
+      if (!window.__ckReady) {
+        __showFatal("main.js ماتحمّلش — اتأكد إن camera-kit.js و config.js و main.js مرفوعين جنب index.html");
+      }
+    });
+  </script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
